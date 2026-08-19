@@ -17,7 +17,7 @@ export default function BrandStory({ images }: { images: SiteImages }) {
                   src={images.brandStory}
                   alt="A handmade bloom from the studio"
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
+                  className="aspect-[4/3] w-full object-cover will-change-transform transition-transform duration-700 ease-out group-hover:scale-[1.08]"
                 />
               </div>
             ) : (

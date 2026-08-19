@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAutoClearError } from '../../hooks/useAutoClearError';
 
 export default function ConfirmDialog({
   title,
@@ -17,6 +18,7 @@ export default function ConfirmDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useAutoClearError(error, setError);
 
   const handleConfirm = async () => {
     setBusy(true);

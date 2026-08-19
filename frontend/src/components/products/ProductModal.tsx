@@ -1,5 +1,5 @@
-import { X, ChevronDown } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { Product } from '../../types';
 import { formatPrice, getWhatsappLink, productWhatsappMessage } from '../../lib/config';
 import { WhatsAppIcon } from '../common/BrandIcons';
@@ -12,7 +12,6 @@ export default function ProductModal({
   onClose: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [scrolling, setScrolling] = useState({ can: false, atBottom: false });
 
   useEffect(() => {
     if (!product) return;
@@ -22,24 +21,9 @@ export default function ProductModal({
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const check = () => {
-      const el = panelRef.current;
-      if (!el) return;
-      setScrolling({
-        can: el.scrollHeight > el.clientHeight + 4,
-        atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 4,
-      });
-    };
-    const t = setTimeout(check, 60);
-    const el = panelRef.current;
-    el?.addEventListener('scroll', check);
-    window.addEventListener('resize', check);
     return () => {
-      clearTimeout(t);
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
-      el?.removeEventListener('scroll', check);
-      window.removeEventListener('resize', check);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
@@ -68,7 +52,7 @@ export default function ProductModal({
           <X size={18} />
         </button>
 
-        <div className="max-h-[72vh] w-full overflow-hidden rounded-[2rem] bg-cream shadow-soft dark:bg-night sm:max-h-[85vh]">
+        <div className="max-h-[72vh] w-full overflow-hidden rounded-[2rem] bg-cream pr-2 shadow-soft dark:bg-night sm:max-h-[85vh]">
         <div
           className="scroll-thin max-h-[72vh] w-full overflow-y-scroll sm:max-h-[85vh]"
           onClick={(e) => e.stopPropagation()}
@@ -118,19 +102,9 @@ export default function ProductModal({
             </div>
           </div>
         </div>
-
-        {scrolling.can && !scrolling.atBottom && (
-          <div className="pointer-events-none sticky bottom-0 flex h-12 items-end justify-center rounded-b-[2rem] bg-gradient-to-t from-cream to-transparent pb-2 dark:from-night">
-            <ChevronDown
-              size={18}
-              className="animate-bounce text-roseDeep/70 dark:text-roseLight/70"
-              aria-hidden
-            />
-          </div>
-        )}
+        </div>
       </div>
-      </div>
-      </div>
+    </div>
     </div>
   );
 }

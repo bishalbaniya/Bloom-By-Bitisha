@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createCategory, updateCategory } from '../../services/categories';
 import type { Category } from '../../types';
+import { useAutoClearError } from '../../hooks/useAutoClearError';
 
 export default function CategoryForm({
   initial,
@@ -14,6 +15,7 @@ export default function CategoryForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useAutoClearError(error, setError);
   const editing = Boolean(initial);
 
   const submit = async (e: React.FormEvent) => {

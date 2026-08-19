@@ -13,6 +13,7 @@ import ProductForm from '../components/admin/ProductForm';
 import SiteImagesAdmin from '../components/admin/SiteImagesAdmin';
 import ConfirmDialog from '../components/admin/ConfirmDialog';
 import { useTheme } from '../lib/theme';
+import { useAutoClearError } from '../hooks/useAutoClearError';
 
 type Notice = { kind: 'success' | 'error'; text: string } | null;
 
@@ -519,6 +520,7 @@ function Login() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useAutoClearError(error, setError);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

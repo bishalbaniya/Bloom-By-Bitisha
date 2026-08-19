@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { UploadCloud, RefreshCw } from 'lucide-react';
 import { validateImageFile } from '../../lib/cloudinary';
+import { useAutoClearError } from '../../hooks/useAutoClearError';
 
 export default function ImageUploader({
   label,
@@ -17,6 +18,7 @@ export default function ImageUploader({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
+  useAutoClearError(error, setError);
   const [dragging, setDragging] = useState(false);
 
   const pick = (file: File | undefined | null) => {

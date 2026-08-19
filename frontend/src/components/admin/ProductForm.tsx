@@ -3,6 +3,7 @@ import type { Category, Product } from '../../types';
 import { createProduct, updateProduct } from '../../services/products';
 import { cloudinaryFolders, deleteCloudinaryAsset, uploadToCloudinary } from '../../lib/cloudinary';
 import { useImagePreview } from '../../hooks/useImagePreview';
+import { useAutoClearError } from '../../hooks/useAutoClearError';
 import ImageUploader from './ImageUploader';
 
 export default function ProductForm({
@@ -26,6 +27,7 @@ export default function ProductForm({
   const [available, setAvailable] = useState(initial?.available ?? true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  useAutoClearError(error, setError);
   const preview = useImagePreview(image, initial?.image_url);
   const editing = Boolean(initial);
 
