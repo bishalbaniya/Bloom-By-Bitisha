@@ -4,18 +4,21 @@ import { FlowerLineArt } from '../common/Decorations';
 const tones = {
   rose: {
     section: 'bg-gradient-to-b from-rose to-roseLight',
-    text: 'text-plum',
-    ornament: 'text-sage',
-    source: 'text-plum/70',
+    wrap: 'max-w-3xl',
+    text: 'text-roseDeep dark:text-roseLight',
+    ornament: 'text-[#C9A24B]',
+    source: 'text-roseDeep/70',
   },
   soft: {
     section: 'bg-gradient-to-b from-blush to-cream dark:from-nightSurface dark:to-night',
+    wrap: 'max-w-4xl',
     text: 'text-plum dark:text-nightText',
     ornament: 'text-sage',
     source: 'text-plum/70 dark:text-nightMuted',
   },
   deep: {
     section: 'bg-roseDeep',
+    wrap: 'max-w-4xl',
     text: 'text-cream',
     ornament: 'text-roseLight',
     source: 'text-cream/70',
@@ -35,7 +38,7 @@ export default function QuoteSection({
 
   return (
     <section className={t.section}>
-      <div className="relative mx-auto max-w-4xl px-6 py-20 text-center sm:px-8 md:py-28">
+      <div className={`relative mx-auto px-6 py-20 text-center sm:px-8 md:py-28 ${t.wrap}`}>
         <FlowerLineArt className={`mx-auto mb-8 ${t.ornament}`} size={44} />
         <Reveal>
           <figure>
