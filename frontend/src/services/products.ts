@@ -1,0 +1,60 @@
+import { supabase } from '../lib/supabase';
+import { deleteCloudinaryAsset } from '../lib/cloudinary';
+import type { Product } from '../types';
+
+export async function fetchProducts(): Promise<Product[]> {
+  const { data, error } = await supabase!
+    .from('products')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return data as Product[];
+}
+
+export async function createProduct(input: {
+  category_id: string;
+  name: string;
+  price: number;
+  image_url: string;
+  cloudinary_public_id: string | null;
+  description?: string;
+  available: boolean;
+}): Promise<Product> {
+  const { data, error } = await supabase!
+    .from('products')
+    .insert({
+      category_id: input.category_id,
+      name: input.name,
+      price: input.price,
+      image_url: input.image_url,
+      cloudinary_public_id: input.cloudinary_public_id,
+      description: input.description || null,
+      available: input.available,
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data as Product;
+}
+
+export async function fetchProduct(id: string): Promise<Product | null> {
+  const { data, error } = await supabase!.from('products').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data as Product | null;
+}
+
+/**
+ * Permanently deletes a product: Cloudinary asset first, then the DB row.
+ * If Cloudinary deletion fails the product is NOT deleted (no orphans).
+ */
+export async function deleteProductPermanently(id: string): Promise<void> {
+  const product = await fetchProduct(id);
+  if (!product) return;
+
+  await deleteCloudinaryAsset(product.cloudinary_public_id);
+
+  const { error } = await supabase!.from('products').delete().eq('id', id);
+  if (error) throw error;
+}

@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-cream font-sans text-plum antialiased;
+    background-image: radial-gradient(ellipse at top, rgba(233, 143, 165, 0.08), transparent 55%),
+      radial-gradient(ellipse at 85% 40%, rgba(168, 197, 160, 0.08), transparent 45%),
+      radial-gradient(ellipse at 10% 75%, rgba(242, 176, 143, 0.06), transparent 40%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    @apply bg-night text-nightText;
+    background-image: radial-gradient(ellipse at top, rgba(233, 143, 165, 0.12), transparent 55%),
+      radial-gradient(ellipse at 85% 40%, rgba(143, 175, 137, 0.08), transparent 45%),
+      radial-gradient(ellipse at 10% 75%, rgba(217, 149, 120, 0.06), transparent 40%);
+  }
+
+  ::selection {
+    background-color: #e98fa5;
+    color: #fff9f5;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b95770;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition-colors duration-300;
+  }
+  .btn-primary {
+    @apply btn bg-roseDeep text-cream hover:bg-rose hover:text-plum dark:bg-rose dark:text-plum dark:hover:bg-roseDeep dark:hover:text-cream;
+  }
+  .btn-outline {
+    @apply btn border border-rose/35 text-roseDeep hover:border-roseDeep hover:bg-blush dark:border-rose/40 dark:text-roseLight dark:hover:bg-nightSurface;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.3em] text-roseDeep;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fade-in 0.25s ease-out both; }
+.animate-slide-up { animation: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-up {
+    animation: none;
+  }
+}
