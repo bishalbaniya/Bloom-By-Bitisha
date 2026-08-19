@@ -3,8 +3,8 @@ import type { Category, Product } from '../../types';
 import { createProduct, updateProduct } from '../../services/products';
 import { cloudinaryFolders, deleteCloudinaryAsset, uploadToCloudinary } from '../../lib/cloudinary';
 import { useImagePreview } from '../../hooks/useImagePreview';
-import { useAutoClearError } from '../../hooks/useAutoClearError';
 import ImageUploader from './ImageUploader';
+import ErrorBanner from '../common/ErrorBanner';
 
 export default function ProductForm({
   categories,
@@ -27,7 +27,6 @@ export default function ProductForm({
   const [available, setAvailable] = useState(initial?.available ?? true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useAutoClearError(error, setError);
   const preview = useImagePreview(image, initial?.image_url);
   const editing = Boolean(initial);
 
@@ -153,7 +152,7 @@ export default function ProductForm({
         <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
         Available for ordering
       </label>
-      {error && <p className="text-sm text-roseDeep dark:text-roseLight">{error}</p>}
+      {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
       <div className="flex gap-3">
         {onCancel && (
           <button type="button" onClick={onCancel} className="btn-outline flex-1" disabled={busy}>

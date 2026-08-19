@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAutoClearError } from '../../hooks/useAutoClearError';
+import ErrorBanner from '../common/ErrorBanner';
 
 export default function ConfirmDialog({
   title,
@@ -18,7 +18,6 @@ export default function ConfirmDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useAutoClearError(error, setError);
 
   const handleConfirm = async () => {
     setBusy(true);
@@ -54,7 +53,7 @@ export default function ConfirmDialog({
             ))}
           </ul>
         )}
-        {error && <p className="mt-3 text-sm text-roseDeep dark:text-roseLight">{error}</p>}
+        {error && <ErrorBanner className="mt-3" message={error} onDismiss={() => setError('')} />}
         <div className="mt-6 flex justify-end gap-3">
           <button type="button" onClick={onCancel} className="btn-outline" disabled={busy}>
             Cancel

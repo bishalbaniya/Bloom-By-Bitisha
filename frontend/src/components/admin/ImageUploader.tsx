@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { UploadCloud, RefreshCw } from 'lucide-react';
 import { validateImageFile } from '../../lib/cloudinary';
-import { useAutoClearError } from '../../hooks/useAutoClearError';
+import ErrorBanner from '../common/ErrorBanner';
 
 export default function ImageUploader({
   label,
@@ -18,7 +18,6 @@ export default function ImageUploader({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
-  useAutoClearError(error, setError);
   const [dragging, setDragging] = useState(false);
 
   const pick = (file: File | undefined | null) => {
@@ -95,7 +94,7 @@ export default function ImageUploader({
         className="hidden"
         onChange={(e) => pick(e.target.files?.[0])}
       />
-      {error && <p className="mt-1 text-xs text-roseDeep dark:text-roseLight">{error}</p>}
+      {error && <ErrorBanner className="mt-1 text-xs" message={error} onDismiss={() => setError('')} />}
     </div>
   );
 }

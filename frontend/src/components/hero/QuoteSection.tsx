@@ -5,7 +5,7 @@ const tones = {
   rose: {
     section: 'bg-gradient-to-b from-rose to-roseLight',
     wrap: 'max-w-3xl',
-    text: 'text-roseDeep dark:text-roseLight',
+    text: 'text-roseDeep dark:text-cream',
     ornament: 'text-[#C9A24B]',
     source: 'text-roseDeep/70',
   },

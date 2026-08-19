@@ -13,7 +13,7 @@ import ProductForm from '../components/admin/ProductForm';
 import SiteImagesAdmin from '../components/admin/SiteImagesAdmin';
 import ConfirmDialog from '../components/admin/ConfirmDialog';
 import { useTheme } from '../lib/theme';
-import { useAutoClearError } from '../hooks/useAutoClearError';
+import ErrorBanner from '../components/common/ErrorBanner';
 
 type Notice = { kind: 'success' | 'error'; text: string } | null;
 
@@ -172,14 +172,11 @@ export default function Admin() {
       </header>
 
       {notice && (
-        <div
-          role="status"
-          className={`mb-6 rounded-xl px-4 py-3 text-sm ${
-            notice.kind === 'success' ? 'bg-sage/25' : 'bg-rose/25'
-          } text-plum/90 dark:text-nightText`}
-        >
-          {notice.text}
-        </div>
+        <ErrorBanner
+          message={notice.text}
+          tone={notice.kind}
+          onDismiss={() => setNotice(null)}
+        />
       )}
 
       <div className="space-y-3">
@@ -520,7 +517,6 @@ function Login() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useAutoClearError(error, setError);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -557,7 +553,7 @@ function Login() {
           </label>
           <input id="admin-password" type="password" className={field} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
         </div>
-        {error && <p className="text-sm text-roseDeep dark:text-roseLight">{error}</p>}
+        {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
         <button type="submit" className="btn-primary w-full" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createCategory, updateCategory } from '../../services/categories';
 import type { Category } from '../../types';
-import { useAutoClearError } from '../../hooks/useAutoClearError';
+import ErrorBanner from '../common/ErrorBanner';
 
 export default function CategoryForm({
   initial,
@@ -15,7 +15,6 @@ export default function CategoryForm({
   const [name, setName] = useState(initial?.name ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useAutoClearError(error, setError);
   const editing = Boolean(initial);
 
   const submit = async (e: React.FormEvent) => {
@@ -59,7 +58,7 @@ export default function CategoryForm({
           required
         />
       </div>
-      {error && <p className="text-sm text-roseDeep dark:text-roseLight">{error}</p>}
+      {error && <ErrorBanner message={error} onDismiss={() => setError('')} />}
       <div className="flex gap-3">
         {onCancel && (
           <button type="button" onClick={onCancel} className="btn-outline flex-1" disabled={busy}>
