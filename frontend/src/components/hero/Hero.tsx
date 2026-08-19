@@ -59,7 +59,7 @@ export default function Hero({ images }: { images: SiteImages }) {
           transition={{ duration: 1.1, ease: 'easeOut' }}
           className="relative mx-auto w-full max-w-md md:max-w-none"
         >
-          <div className="relative mx-auto aspect-square w-full max-w-[24rem] md:ml-auto md:mr-6">
+          <div className="group relative mx-auto aspect-square w-full max-w-[24rem] md:ml-auto md:mr-6">
             <div className="absolute -inset-6 -z-10 -rotate-6 text-rose/35 dark:text-rose/40">
               <Blob />
             </div>
@@ -72,7 +72,7 @@ export default function Hero({ images }: { images: SiteImages }) {
                 src={images.heroMain}
                 alt="Handmade bloom"
                 loading="eager"
-                className="h-full w-full rotate-2 rounded-[2.5rem] object-cover shadow-lift ring-1 ring-white/60 dark:ring-rose/20"
+                className="h-full w-full rotate-2 rounded-[2.5rem] object-cover shadow-lift ring-1 ring-white/60 transition-transform duration-700 ease-out group-hover:scale-[1.06] dark:ring-rose/20"
               />
             ) : (
               <div className="flex h-full w-full rotate-2 flex-col items-center justify-center gap-3 rounded-[2.5rem] bg-gradient-to-b from-roseLight to-blush text-plum/70 dark:from-nightCard dark:to-nightSurface dark:text-nightMuted">
@@ -101,8 +101,8 @@ export default function Hero({ images }: { images: SiteImages }) {
 
             <Petal className="absolute -right-5 -top-5 -rotate-12 text-sage/70" size={26} />
 
-            <div className="absolute -bottom-6 right-4 rounded-2xl bg-white/90 px-4 py-2 shadow-soft dark:bg-nightCard sm:right-8">
-              <p className="font-serif text-sm italic text-plum dark:text-nightText">Little things, made with love.</p>
+            <div className="absolute -bottom-6 right-4 rounded-2xl bg-white/90 px-5 py-2.5 shadow-soft dark:bg-nightCard sm:right-8">
+              <p className="font-serif text-lg italic text-plum dark:text-nightText">Little things, made with love.</p>
             </div>
           </div>
         </motion.div>

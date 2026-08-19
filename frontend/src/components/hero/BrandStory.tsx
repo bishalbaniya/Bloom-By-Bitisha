@@ -8,7 +8,7 @@ export default function BrandStory({ images }: { images: SiteImages }) {
       <FlowerLineArt className="absolute right-10 top-10 hidden text-sage/70 lg:block" size={90} />
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 sm:px-8 md:grid-cols-[1fr_1.05fr] md:gap-16 md:py-28">
         <Reveal className="relative order-2 md:order-1">
-          <div className="relative mx-auto max-w-md">
+          <div className="group relative mx-auto max-w-md">
             <div className="absolute -inset-5 -z-10 rotate-3 rounded-[2.5rem] bg-blush dark:bg-nightSurface" />
             <Petal className="absolute -left-6 -top-6 -rotate-12 text-sage/70" size={30} />
             {images.brandStory ? (
@@ -16,7 +16,7 @@ export default function BrandStory({ images }: { images: SiteImages }) {
                 src={images.brandStory}
                 alt="A handmade bloom from the studio"
                 loading="lazy"
-                className="h-full w-full rounded-[2rem] object-cover shadow-soft ring-1 ring-white/60 dark:ring-rose/20"
+                className="h-full w-full rounded-[2rem] object-cover shadow-soft ring-1 ring-white/60 transition-transform duration-700 ease-out group-hover:scale-[1.06] dark:ring-rose/20"
               />
             ) : (
               <div className="flex h-64 w-full items-center justify-center rounded-[2rem] bg-blush/60 text-plum/70 dark:bg-nightSurface dark:text-nightMuted">

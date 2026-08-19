@@ -32,7 +32,8 @@ export default function Navbar() {
           Explore
         </a>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-12">
+          <SocialLinks className="gap-1.5 sm:gap-2" iconSize={16} />
           <button
             type="button"
             onClick={toggle}
@@ -41,7 +42,6 @@ export default function Navbar() {
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <SocialLinks className="gap-1.5 sm:gap-2" iconSize={16} />
         </div>
       </nav>
     </header>
