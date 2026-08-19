@@ -25,6 +25,9 @@ export function formatPrice(price: number): string {
   return `Rs. ${n.toLocaleString('en-IN')}`;
 }
 
+/** Used when an admin adds an item without uploading an image. */
+export const fallbackProductImage = '/images/products/pink-tulip.svg';
+
 export function productWhatsappMessage(name: string, price: number): string {
   return `Hi! I'm interested in the ${name} (${formatPrice(price)}). Is it available?`;
 }

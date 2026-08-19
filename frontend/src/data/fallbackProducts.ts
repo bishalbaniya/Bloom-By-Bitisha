@@ -5,9 +5,9 @@ import type { Category, Product } from '../types';
 const image = (name: string) => `/images/products/${name}.svg`;
 
 export const fallbackCategories: Category[] = [
-  { id: 'c1', name: 'Handmade Flowers', subtitle: 'Flowers that never fade.', description: 'A little bloom for a little moment — made by hand and meant to stay.', display_order: 1, image_url: image('pink-tulip'), cloudinary_public_id: null, created_at: '' },
-  { id: 'c2', name: 'Key Rings', subtitle: 'A little charm for every day.', description: 'Small enough to carry anywhere. Special enough to make you smile.', display_order: 2, image_url: image('strawberry-charm'), cloudinary_public_id: null, created_at: '' },
-  { id: 'c3', name: 'Clippers', subtitle: 'The little details matter.', description: 'Thoughtfully made pieces for the moments when the smallest details make all the difference.', display_order: 3, image_url: image('garden-bow'), cloudinary_public_id: null, created_at: '' },
+  { id: 'c1', name: 'Handmade Flowers', created_at: '' },
+  { id: 'c2', name: 'Key Rings', created_at: '' },
+  { id: 'c3', name: 'Clippers', created_at: '' },
 ];
 
 export const fallbackProducts: Product[] = [

@@ -1,7 +1,6 @@
 import type { Product } from '../../types';
 import { formatPrice, getWhatsappLink, productWhatsappMessage } from '../../lib/config';
 import { WhatsAppIcon } from '../common/BrandIcons';
-import { Heart } from 'lucide-react';
 
 export default function ProductCard({
   product,
@@ -26,12 +25,6 @@ export default function ProductCard({
         aria-label={`View ${product.name}`}
         className="flex flex-1 flex-col text-left"
       >
-        <span
-          className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/80 text-rose opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100 dark:bg-nightCard dark:text-roseLight"
-          aria-hidden
-        >
-          <Heart size={15} className="fill-rose" />
-        </span>
         <div className="overflow-hidden bg-white/50 dark:bg-nightCard/60">
           <img
             src={product.image_url}

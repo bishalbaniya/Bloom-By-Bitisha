@@ -1,11 +1,6 @@
 export interface Category {
   id: string;
   name: string;
-  subtitle: string | null;
-  description: string | null;
-  display_order: number;
-  image_url: string | null;
-  cloudinary_public_id: string | null;
   created_at: string;
 }
 
@@ -32,7 +27,6 @@ export interface SiteContent {
   key: string;
   image_url: string | null;
   cloudinary_public_id: string | null;
-  text_value: string | null;
   updated_at: string;
 }
 

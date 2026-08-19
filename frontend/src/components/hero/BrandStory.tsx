@@ -12,12 +12,14 @@ export default function BrandStory({ images }: { images: SiteImages }) {
             <div className="absolute -inset-5 -z-10 rotate-3 rounded-[2.5rem] bg-blush dark:bg-nightSurface" />
             <Petal className="absolute -left-6 -top-6 -rotate-12 text-sage/70" size={30} />
             {images.brandStory ? (
-              <img
-                src={images.brandStory}
-                alt="A handmade bloom from the studio"
-                loading="lazy"
-                className="h-full w-full rounded-[2rem] object-cover shadow-soft ring-1 ring-white/60 transition-transform duration-700 ease-out group-hover:scale-[1.06] dark:ring-rose/20"
-              />
+              <div className="overflow-hidden rounded-[2rem] shadow-soft ring-1 ring-white/60 dark:ring-rose/20">
+                <img
+                  src={images.brandStory}
+                  alt="A handmade bloom from the studio"
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
+                />
+              </div>
             ) : (
               <div className="flex h-64 w-full items-center justify-center rounded-[2rem] bg-blush/60 text-plum/70 dark:bg-nightSurface dark:text-nightMuted">
                 <p className="font-serif text-lg italic">Add a story image from the dashboard.</p>

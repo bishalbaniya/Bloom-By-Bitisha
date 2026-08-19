@@ -35,7 +35,7 @@ export default {
       boxShadow: {
         soft: '0 14px 45px -14px rgba(75, 51, 61, 0.18)',
         lift: '0 22px 60px -20px rgba(217, 111, 136, 0.35)',
-        rose: '0 18px 45px rgba(185, 87, 112, 0.28)',
+        rose: '0 8px 22px rgba(185, 87, 112, 0.16)',
       },
     },
   },

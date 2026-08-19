@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { UploadCloud } from 'lucide-react';
+import { UploadCloud, RefreshCw } from 'lucide-react';
 import { validateImageFile } from '../../lib/cloudinary';
 
 export default function ImageUploader({
@@ -7,14 +7,12 @@ export default function ImageUploader({
   preview,
   fileName,
   onSelect,
-  onClear,
   busy = false,
 }: {
   label: string;
   preview: string | null;
   fileName?: string | null;
   onSelect: (file: File) => void;
-  onClear: () => void;
   busy?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,29 +35,29 @@ export default function ImageUploader({
       <span className="mb-1 block text-xs font-medium text-plum/70 dark:text-nightMuted">{label}</span>
 
       {preview ? (
-        <div className="flex items-center gap-3 rounded-xl border border-plum/10 bg-white p-2.5 dark:border-rose/20 dark:bg-nightCard">
-          <img src={preview} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-plum dark:text-nightText">{fileName || 'Image ready'}</p>
+        <div className="rounded-xl border border-plum/10 bg-white p-2.5 dark:border-rose/20 dark:bg-nightCard">
+          <div className="flex items-center gap-3">
+            <img src={preview} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+            <p className="min-w-0 flex-1 truncate text-sm text-plum dark:text-nightText">
+              {fileName || 'Image ready'}
+            </p>
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="mt-1 text-xs font-medium text-roseDeep hover:underline dark:text-roseLight"
+              className="hidden shrink-0 items-center gap-2 rounded-lg border border-roseDeep/40 bg-blush px-3 py-2 text-sm font-semibold text-roseDeep transition-colors hover:border-roseDeep hover:bg-roseLight/50 disabled:cursor-wait disabled:opacity-60 dark:border-rose/40 dark:bg-nightSurface dark:text-roseLight dark:hover:bg-nightSurface/70 sm:inline-flex"
             >
-              Replace
+              <RefreshCw size={15} /> Replace image
             </button>
           </div>
-          {!busy && (
-            <button
-              type="button"
-              onClick={onClear}
-              aria-label="Remove image"
-              className="rounded-full p-1.5 text-plum/50 hover:bg-rose/15 hover:text-roseDeep dark:text-nightMuted"
-            >
-              ✕
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-roseDeep/40 bg-blush px-3 py-2 text-sm font-semibold text-roseDeep transition-colors hover:border-roseDeep hover:bg-roseLight/50 disabled:cursor-wait disabled:opacity-60 dark:border-rose/40 dark:bg-nightSurface dark:text-roseLight dark:hover:bg-nightSurface/70 sm:hidden"
+          >
+            <RefreshCw size={15} /> Replace image
+          </button>
         </div>
       ) : (
         <button

@@ -24,13 +24,19 @@ export default function SocialLinks({
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       {links.map(({ name, href, Icon }) => (
-        <a key={name} href={href} target="_blank" rel="noreferrer" aria-label={name} title={name} className={linkCls}>
+        <a key={name} href={href} target="_blank" rel="noreferrer" aria-label={name} className={`group relative ${linkCls}`}>
           <Icon size={iconSize} />
+          <span className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-plum px-2 py-1 text-[11px] font-medium text-cream opacity-0 transition-opacity duration-100 group-hover:opacity-100 dark:bg-nightCard dark:text-nightText">
+            {name}
+          </span>
         </a>
       ))}
       {whatsappHref && (
-        <a href={whatsappHref} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp" className={linkCls}>
+        <a href={whatsappHref} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={`group relative ${linkCls}`}>
           <WhatsAppIcon size={iconSize} />
+          <span className="pointer-events-none absolute left-1/2 top-full z-20 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-plum px-2 py-1 text-[11px] font-medium text-cream opacity-0 transition-opacity duration-100 group-hover:opacity-100 dark:bg-nightCard dark:text-nightText">
+            WhatsApp
+          </span>
         </a>
       )}
     </div>

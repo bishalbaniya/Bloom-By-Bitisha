@@ -59,7 +59,7 @@ export default function Hero({ images }: { images: SiteImages }) {
           transition={{ duration: 1.1, ease: 'easeOut' }}
           className="relative mx-auto w-full max-w-md md:max-w-none"
         >
-          <div className="group relative mx-auto aspect-square w-full max-w-[24rem] md:ml-auto md:mr-6">
+          <div className="relative mx-auto aspect-square w-full max-w-[24rem] md:ml-auto md:mr-6">
             <div className="absolute -inset-6 -z-10 -rotate-6 text-rose/35 dark:text-rose/40">
               <Blob />
             </div>
@@ -68,12 +68,14 @@ export default function Hero({ images }: { images: SiteImages }) {
             </div>
 
             {images.heroMain ? (
-              <img
-                src={images.heroMain}
-                alt="Handmade bloom"
-                loading="eager"
-                className="h-full w-full rotate-2 rounded-[2.5rem] object-cover shadow-lift ring-1 ring-white/60 transition-transform duration-700 ease-out group-hover:scale-[1.06] dark:ring-rose/20"
-              />
+              <div className="group/main h-full w-full rotate-2 overflow-hidden rounded-[2.5rem] shadow-lift ring-1 ring-white/60 dark:ring-rose/20">
+                <img
+                  src={images.heroMain}
+                  alt="Handmade bloom"
+                  loading="eager"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/main:scale-[1.08]"
+                />
+              </div>
             ) : (
               <div className="flex h-full w-full rotate-2 flex-col items-center justify-center gap-3 rounded-[2.5rem] bg-gradient-to-b from-roseLight to-blush text-plum/70 dark:from-nightCard dark:to-nightSurface dark:text-nightMuted">
                 <Flower2 size={44} aria-hidden />
@@ -82,24 +84,28 @@ export default function Hero({ images }: { images: SiteImages }) {
             )}
 
             {images.heroSecondary1 && (
-              <img
-                src={images.heroSecondary1}
-                alt="Handmade charm"
-                loading="eager"
-                className="absolute -right-6 top-1/4 hidden h-24 w-24 rotate-6 rounded-[1.25rem] object-cover shadow-soft ring-1 ring-white/70 dark:ring-rose/20 sm:block lg:-right-10 lg:h-28 lg:w-28"
-              />
+              <div className="group/sec1 absolute -top-7 -right-5 h-20 w-20 rotate-6 overflow-hidden rounded-[1.25rem] shadow-soft ring-1 ring-white/70 dark:ring-rose/20 sm:h-24 sm:w-24 lg:-right-9 lg:h-28 lg:w-28">
+                <img
+                  src={images.heroSecondary1}
+                  alt="Handmade charm"
+                  loading="eager"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/sec1:scale-[1.12]"
+                />
+              </div>
             )}
 
             {images.heroSecondary2 && (
-              <img
-                src={images.heroSecondary2}
-                alt="Handmade clip"
-                loading="eager"
-                className="absolute -left-8 -bottom-8 hidden h-28 w-28 -rotate-6 rounded-[1.25rem] object-cover shadow-soft ring-1 ring-white/70 dark:ring-rose/20 sm:block lg:-left-12"
-              />
+              <div className="group/sec2 absolute -left-6 -bottom-6 h-24 w-24 -rotate-6 overflow-hidden rounded-[1.25rem] shadow-soft ring-1 ring-white/70 dark:ring-rose/20 sm:h-28 sm:w-28 lg:-left-10">
+                <img
+                  src={images.heroSecondary2}
+                  alt="Handmade clip"
+                  loading="eager"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/sec2:scale-[1.12]"
+                />
+              </div>
             )}
 
-            <Petal className="absolute -right-5 -top-5 -rotate-12 text-sage/70" size={26} />
+            <Petal className="absolute -top-6 -left-5 -rotate-12 text-sage/70" size={26} />
 
             <div className="absolute -bottom-6 right-4 rounded-2xl bg-white/90 px-5 py-2.5 shadow-soft dark:bg-nightCard sm:right-8">
               <p className="font-serif text-lg italic text-plum dark:text-nightText">Little things, made with love.</p>

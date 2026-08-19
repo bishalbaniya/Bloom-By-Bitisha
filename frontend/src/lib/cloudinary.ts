@@ -3,9 +3,7 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 export const cloudinaryFolders = {
   products: 'bloom-by-bitisha/products',
-  categories: 'bloom-by-bitisha/categories',
   site: 'bloom-by-bitisha/site',
-  brand: 'bloom-by-bitisha/brand',
 } as const;
 
 export interface CloudinaryUpload {
@@ -63,6 +61,9 @@ export async function deleteCloudinaryAsset(publicId: string | null | undefined)
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ public_id: publicId }),
   });
+  // The serverless endpoint only exists on Vercel. In local dev a 404 just means
+  // "nothing to delete here" — don't let it block the DB deletion.
+  if (res.status === 404) return;
   if (!res.ok) {
     throw new Error('We couldn’t remove the image from Cloudinary. Please try again.');
   }

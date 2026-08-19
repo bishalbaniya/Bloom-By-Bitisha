@@ -34,6 +34,7 @@ export default function SiteImagesAdmin({
       {SITE_KEYS.map(({ key, label, hint }) => (
         <SiteImageRow
           key={key}
+          contentKey={key}
           label={label}
           hint={hint}
           existing={rows[key]}
@@ -51,12 +52,14 @@ export default function SiteImagesAdmin({
 function SiteImageRow({
   label,
   hint,
+  contentKey,
   existing,
   onSaved,
   onError,
 }: {
   label: string;
   hint: string;
+  contentKey: SiteContentKey;
   existing?: SiteContent;
   onSaved: () => void;
   onError: (message: string) => void;
@@ -80,7 +83,7 @@ function SiteImageRow({
     setBusy(true);
     try {
       const uploaded = await uploadToCloudinary(file, cloudinaryFolders.site);
-      await upsertSiteImage(existing?.key as SiteContentKey, uploaded);
+      await upsertSiteImage(contentKey, uploaded, existing?.cloudinary_public_id);
       setFile(null);
       onSaved();
     } catch (err) {
@@ -109,7 +112,6 @@ function SiteImageRow({
           preview={preview}
           fileName={file?.name ?? null}
           onSelect={setFile}
-          onClear={() => setFile(null)}
           busy={busy}
         />
         {file && (

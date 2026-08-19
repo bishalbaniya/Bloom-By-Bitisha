@@ -15,7 +15,7 @@ export default function Navbar() {
   }, []);
 
   const navClasses = scrolled
-    ? 'bg-cream/95 backdrop-blur-sm border-b border-rose/15 shadow-[0_6px_30px_-18px_rgba(75,48,69,0.35)] dark:bg-night/95 dark:border-rose/20'
+    ? 'bg-cream/65 backdrop-blur-xl border-b border-white/40 shadow-[0_6px_30px_-18px_rgba(75,48,69,0.35)] supports-[backdrop-filter]:bg-cream/60 dark:bg-night/65 dark:border-nightText/10'
     : 'bg-transparent';
 
   return (

@@ -11,15 +11,14 @@ export async function fetchSiteContent(): Promise<Record<string, SiteContent>> {
 
 /**
  * Saves an uploaded image for a site content key.
- * If the key already has a Cloudinary asset, the old one is deleted after saving.
+ * The old Cloudinary asset (if any) is deleted in the background so the
+ * save returns as soon as the DB row is written.
  */
 export async function upsertSiteImage(
   key: SiteContentKey,
-  image: { secure_url: string; public_id: string }
+  image: { secure_url: string; public_id: string },
+  oldPublicId: string | null | undefined
 ): Promise<void> {
-  const existing = await fetchSiteContent();
-  const old = existing[key];
-
   try {
     const { error } = await supabase!.from('site_content').upsert(
       {
@@ -37,7 +36,7 @@ export async function upsertSiteImage(
     throw err;
   }
 
-  if (old?.cloudinary_public_id) {
-    await deleteCloudinaryAsset(old.cloudinary_public_id);
+  if (oldPublicId) {
+    deleteCloudinaryAsset(oldPublicId).catch(() => {});
   }
 }

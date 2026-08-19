@@ -13,9 +13,7 @@ interface CatalogState {
 }
 
 function groupByCategory(categories: Category[], products: Product[]): CategoryWithProducts[] {
-  return categories
-    .map((cat) => ({ ...cat, products: products.filter((p) => p.category_id === cat.id) }))
-    .sort((a, b) => a.display_order - b.display_order);
+  return categories.map((cat) => ({ ...cat, products: products.filter((p) => p.category_id === cat.id) }));
 }
 
 export function useCatalog(): CatalogState {

@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { useEffect } from 'react';
+import { X, ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { Product } from '../../types';
 import { formatPrice, getWhatsappLink, productWhatsappMessage } from '../../lib/config';
 import { WhatsAppIcon } from '../common/BrandIcons';
@@ -11,13 +11,36 @@ export default function ProductModal({
   product: Product | null;
   onClose: () => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [scrolling, setScrolling] = useState({ can: false, atBottom: false });
+
   useEffect(() => {
     if (!product) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const check = () => {
+      const el = panelRef.current;
+      if (!el) return;
+      setScrolling({
+        can: el.scrollHeight > el.clientHeight + 4,
+        atBottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 4,
+      });
+    };
+    const t = setTimeout(check, 60);
+    const el = panelRef.current;
+    el?.addEventListener('scroll', check);
+    window.addEventListener('resize', check);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+      el?.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product]);
 
@@ -30,27 +53,31 @@ export default function ProductModal({
       role="dialog"
       aria-modal="true"
       aria-label={product.name}
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div className="absolute inset-0 bg-plum/50 backdrop-blur-sm animate-fade-in" />
 
-      <div
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-t-[2rem] bg-cream shadow-soft sm:rounded-[2rem] animate-slide-up dark:bg-night"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative w-full max-w-3xl">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-cream/90 text-plum/70 shadow-sm ring-1 ring-plum/10 transition-colors hover:text-roseDeep dark:bg-nightSurface dark:text-nightText"
+          className="absolute right-3 top-3 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full bg-cream/90 text-plum/70 shadow-sm ring-1 ring-plum/10 transition-colors hover:text-roseDeep dark:bg-nightSurface dark:text-nightText"
         >
           <X size={18} />
         </button>
 
+        <div className="max-h-[72vh] w-full overflow-hidden rounded-[2rem] bg-cream shadow-soft dark:bg-night sm:max-h-[85vh]">
+        <div
+          className="scroll-thin max-h-[72vh] w-full overflow-y-scroll sm:max-h-[85vh]"
+          onClick={(e) => e.stopPropagation()}
+          ref={panelRef}
+        >
+
         <div className="grid sm:grid-cols-2">
-          <div className="max-h-72 overflow-hidden bg-white sm:max-h-none dark:bg-nightSurface">
-            <img src={product.image_url} alt={product.name} className="h-full w-full object-cover" />
+          <div className="bg-white dark:bg-nightSurface">
+            <img src={product.image_url} alt={product.name} className="w-full object-cover" />
           </div>
 
           <div className="flex flex-col gap-4 bg-gradient-to-br from-cream to-roseLight/30 p-6 sm:p-8 dark:from-nightSurface dark:to-nightCard">
@@ -91,6 +118,18 @@ export default function ProductModal({
             </div>
           </div>
         </div>
+
+        {scrolling.can && !scrolling.atBottom && (
+          <div className="pointer-events-none sticky bottom-0 flex h-12 items-end justify-center rounded-b-[2rem] bg-gradient-to-t from-cream to-transparent pb-2 dark:from-night">
+            <ChevronDown
+              size={18}
+              className="animate-bounce text-roseDeep/70 dark:text-roseLight/70"
+              aria-hidden
+            />
+          </div>
+        )}
+      </div>
+      </div>
       </div>
     </div>
   );

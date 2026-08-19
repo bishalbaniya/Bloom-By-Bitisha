@@ -47,15 +47,16 @@ npm run preview
 
 ## 2. Run the database migration
 
-Open **SQL Editor → New query** in the Supabase dashboard, paste the entire contents of `supabase/migrations/0001_init.sql`, and press **Run**. Then run `supabase/migrations/0002_images_site_content.sql` the same way.
+Open **SQL Editor → New query** in the Supabase dashboard, paste the entire contents of `supabase/migrations/0001_init.sql`, and press **Run**. Then run `0002_images_site_content.sql` and `0003_simplify_catalog.sql` the same way.
 
 Together these create:
 
-- `categories` (name, subtitle, description, display_order, image_url, cloudinary_public_id)
-- `products` (category_id → categories.id, name, price, image_url, cloudinary_public_id, available)
+- `categories` (name only — a simple grouping)
+- `products` (category_id → categories.id, name, description, price, image_url, cloudinary_public_id, available)
 - `admins` (email list of people allowed into `/admin`)
 - `site_content` (admin-managed website images: hero main/secondary, brand story)
 - Row Level Security (read for everyone, write for admins only)
+- A database trigger that **blocks deleting a category that still contains products**
 
 ## 3. Load seed data (optional, for development)
 
@@ -83,8 +84,8 @@ Images are uploaded from the browser straight to Cloudinary, then Cloudinary's U
 1. Create a free account at https://cloudinary.com.
 2. Dashboard shows your **Cloud Name** → `VITE_CLOUDINARY_CLOUD_NAME`.
 3. Go to **Settings → Upload → Add upload preset**:
-   - **Signing mode:** *Unsigned*
-   - **Folder:** leave empty in Cloudinary — folders are chosen by the app (`bloom-by-bitisha/products`, `/categories`, `/site`)
+   - **Signing mode:** *Unsigned*  ← must be Unsigned, or uploads fail
+   - **Folder:** leave empty in Cloudinary — folders are chosen by the app (`bloom-by-bitisha/products`, `/site`)
    - **Delivery type:** *Upload*
    - Save, then copy the **Upload preset name** → `VITE_CLOUDINARY_UPLOAD_PRESET`.
 
@@ -127,15 +128,15 @@ These are read by the `api/cloudinary/delete` serverless function only. Never pr
 
 Go to `/admin` and sign in. The dashboard has three sections:
 
-1. **Collections** — Add a collection (name, subtitle, description, display order, **collection image**). Each row shows a thumbnail and product count.
-2. **Products** — Add a product (image, name, category, price, description, availability).
+1. **Categories** — Add and edit a category by name only. Each row shows how many products it contains. A category **can only be deleted when it has no products** (delete or move those products first) — enforced in the app *and* by a database trigger.
+2. **Products** — Add a product (image, name, category, price, description, availability). Edit a product to change details or replace its image; the old Cloudinary image is removed automatically. Product images are **required** when adding.
 3. **Website images** — Upload/replace the hero main image, hero secondary images, and the brand story image. These appear on the public site without any code changes.
 
 Every image uploads to Cloudinary and its URL + `public_id` are saved in Supabase.
 
-**Deleting** a product or collection permanently removes:
-- the Cloudinary image(s) (via the serverless endpoint), then
-- the database record(s). Deleting a collection deletes its products too.
+**Deleting** a product permanently removes:
+- the Cloudinary image (via the serverless endpoint), then
+- the database record.
 
 A confirmation dialog always asks first. If Cloudinary deletion fails, nothing is deleted and an error is shown.
 

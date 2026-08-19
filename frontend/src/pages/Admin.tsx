@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LogOut, Home, Plus, Trash2, LayoutGrid, Package, Image as ImageIcon, Sun, Moon } from 'lucide-react';
+import { LogOut, Home, Plus, Trash2, Pencil, Sun, Moon, ChevronDown, Package, Folder, Image } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { Session, User } from '@supabase/supabase-js';
 import { isAdmin } from '../services/admin';
-import { fetchCategories, deleteCategoryPermanently } from '../services/categories';
+import { fetchCategories, createCategory, deleteCategory } from '../services/categories';
 import { fetchProducts, deleteProductPermanently } from '../services/products';
-import { fetchSiteContent } from '../services/siteContent';
 import type { Category, Product } from '../types';
 import { formatPrice } from '../lib/config';
 import CategoryForm from '../components/admin/CategoryForm';
@@ -23,25 +22,22 @@ export default function Admin() {
   const [granted, setGranted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [siteImageCount, setSiteImageCount] = useState(0);
   const [notice, setNotice] = useState<Notice>(null);
   const [toDelete, setToDelete] = useState<{ kind: 'category' | 'product'; id: string; name: string } | null>(null);
-  const [categoryOpen, setCategoryOpen] = useState(false);
-  const [productOpen, setProductOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [openSection, setOpenSection] = useState<'categories' | 'products' | 'display'>('categories');
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   const success = useCallback((text: string) => setNotice({ kind: 'success', text }), []);
   const fail = useCallback((text: string) => setNotice({ kind: 'error', text }), []);
 
   const refresh = useCallback(async () => {
-    const [cats, prods, site] = await Promise.all([
-      fetchCategories(),
-      fetchProducts(),
-      fetchSiteContent().catch(() => ({})),
-    ]);
+    const [cats, prods] = await Promise.all([fetchCategories(), fetchProducts()]);
     setCategories(cats);
     setProducts(prods);
-    setSiteImageCount(Object.values(site).filter((s) => s.image_url).length);
   }, []);
 
   useEffect(() => {
@@ -76,11 +72,10 @@ export default function Admin() {
 
   const confirmDelete = async () => {
     if (!toDelete) return;
-    setDeleting(true);
     try {
       if (toDelete.kind === 'category') {
-        await deleteCategoryPermanently(toDelete.id);
-        success('Collection deleted');
+        await deleteCategory(toDelete.id);
+        success('Category deleted');
       } else {
         await deleteProductPermanently(toDelete.id);
         success('Product deleted');
@@ -92,8 +87,28 @@ export default function Admin() {
         kind: 'error',
         text: err instanceof Error ? err.message : 'We couldn’t delete the item. Please try again.',
       });
-    } finally {
-      setDeleting(false);
+    }
+  };
+
+  const requestCategoryDelete = (c: Category) => {
+    const count = products.filter((p) => p.category_id === c.id).length;
+    if (count > 0) {
+      setNotice({
+        kind: 'error',
+        text: `“${c.name}” contains ${count} product(s). Delete or move those products before deleting this category.`,
+      });
+      return;
+    }
+    setToDelete({ kind: 'category', id: c.id, name: c.name });
+  };
+
+  const createDefaultCategory = async () => {
+    try {
+      await createCategory('Handmade Flowers');
+      success('Default category created');
+      await refresh();
+    } catch {
+      fail('Could not create the default category. Please try again.');
     }
   };
 
@@ -145,209 +160,307 @@ export default function Admin() {
     );
   }
 
-  const categoryProductCount = (id: string) => products.filter((p) => p.category_id === id).length;
-  const affectedProducts = (id: string) =>
-    products.filter((p) => p.category_id === id).map((p) => p.name);
-  const uploadedImages = products.filter((p) => p.cloudinary_public_id).length
-    + categories.filter((c) => c.cloudinary_public_id).length
-    + siteImageCount;
-
-  const categoryThumb = (c: Category) =>
-    c.image_url || products.find((p) => p.category_id === c.id)?.image_url;
-
   return (
     <Shell onLogout={handleLogout} user={session.user}>
-      <header className="mb-8">
-        <h1 className="font-serif text-4xl text-plum dark:text-nightText">Dashboard</h1>
-        <p className="mt-1 text-sm text-plum/70 dark:text-nightMuted">Manage your collection.</p>
+      <header className="mb-8 flex items-end justify-between">
+        <div>
+          <h1 className="font-serif text-4xl text-plum dark:text-nightText">Manage your collection</h1>
+          <p className="mt-1 text-sm text-plum/70 dark:text-nightMuted">Open a section to view or edit it.</p>
+        </div>
+        <p className="hidden font-serif text-3xl sm:block" aria-hidden>🌸</p>
       </header>
 
       {notice && (
         <div
           role="status"
           className={`mb-6 rounded-xl px-4 py-3 text-sm ${
-            notice.kind === 'success'
-              ? 'bg-sage/25 text-plum/90 dark:text-nightText'
-              : 'bg-rose/25 text-plum/90 dark:text-nightText'
-          }`}
+            notice.kind === 'success' ? 'bg-sage/25' : 'bg-rose/25'
+          } text-plum/90 dark:text-nightText`}
         >
           {notice.text}
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-3" aria-label="Overview">
-        <Stat icon={<LayoutGrid size={18} />} label="Categories" value={categories.length} />
-        <Stat icon={<Package size={18} />} label="Products" value={products.length} />
-        <Stat icon={<ImageIcon size={18} />} label="Uploaded images" value={uploadedImages} />
-      </section>
+      <div className="space-y-3">
+        {/* ---------------- Categories ---------------- */}
+        <AdminSection
+          title="Category"
+          icon={<Folder size={18} className="text-roseDeep dark:text-roseLight" />}
+          count={categories.length}
+          open={openSection === 'categories'}
+          onToggle={() => setOpenSection(openSection === 'categories' ? 'products' : 'categories')}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-plum/70 dark:text-nightMuted">Categories</h3>
+            <button
+              onClick={() => {
+                setEditingCategory(null);
+                setShowCategoryForm((v) => !v);
+              }}
+              className="btn-primary"
+              aria-expanded={showCategoryForm}
+            >
+              <Plus size={16} /> Add Category
+            </button>
+          </div>
 
-      <section className="mt-6 flex flex-wrap gap-3">
-        <button onClick={() => setCategoryOpen((v) => !v)} className="btn-primary" aria-expanded={categoryOpen}>
-          <Plus size={16} /> Add Collection
-        </button>
-        <button onClick={() => setProductOpen((v) => !v)} className="btn-primary" aria-expanded={productOpen}>
-          <Plus size={16} /> Add Product
-        </button>
-      </section>
+          {editingCategory ? (
+            <CategoryForm
+              key={editingCategory.id}
+              initial={editingCategory}
+              onSaved={() => {
+                setEditingCategory(null);
+                success('Category updated');
+                refresh();
+              }}
+              onCancel={() => setEditingCategory(null)}
+            />
+          ) : showCategoryForm ? (
+            <CategoryForm
+              onSaved={() => {
+                setShowCategoryForm(false);
+                success('Category added');
+                refresh();
+              }}
+            />
+          ) : null}
 
-      {categoryOpen && (
-        <section className="mt-6">
-          <CategoryForm
-            onAdded={() => {
-              setCategoryOpen(false);
-              success('Collection added');
-              refresh();
-            }}
-          />
-        </section>
-      )}
-
-      {productOpen && (
-        <section className="mt-6">
-          <ProductForm
-            categories={categories}
-            onAdded={() => {
-              setProductOpen(false);
-              success('Product added');
-              refresh();
-            }}
-          />
-        </section>
-      )}
-
-      <section className="mt-10">
-        <SectionTitle icon={<LayoutGrid size={16} />} title={`Collections (${categories.length})`} />
-        {categories.length === 0 ? (
-          <Empty>No collections yet. Add your first collection above.</Empty>
-        ) : (
-          <div className="space-y-2">
-            {categories.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center gap-3 rounded-2xl border border-plum/10 bg-white p-3 dark:border-rose/15 dark:bg-nightCard"
-              >
-                {categoryThumb(c) ? (
-                  <img src={categoryThumb(c)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
-                ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blush/60 text-plum/60 dark:bg-nightSurface dark:text-nightMuted">
-                    <LayoutGrid size={18} />
-                  </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-plum dark:text-nightText">{c.name}</p>
-                  <p className="truncate text-xs text-plum/70 dark:text-nightMuted">
-                    {categoryProductCount(c.id)} product{categoryProductCount(c.id) === 1 ? '' : 's'}
-                    {c.subtitle ? ` · ${c.subtitle}` : ''}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setToDelete({ kind: 'category', id: c.id, name: c.name })}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-plum/60 transition-colors hover:bg-roseDeep hover:text-white dark:text-nightMuted"
-                >
-                  <Trash2 size={14} /> Delete
+          <div className="mt-4 space-y-2">
+            {categories.length === 0 ? (
+<div className="space-y-4">
+                <p className="rounded-2xl border border-dashed border-plum/20 bg-white/60 px-4 py-6 text-center text-sm text-plum/70 dark:border-rose/20 dark:bg-nightCard/60 dark:text-nightMuted">
+                  No categories yet.
+                </p>
+                <button onClick={createDefaultCategory} className="btn-outline">
+                  Create default category “Handmade Flowers”
                 </button>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="mt-10">
-        <SectionTitle icon={<Package size={16} />} title={`Products (${products.length})`} />
-        {products.length === 0 ? (
-          <Empty>No products yet. Add your first product above.</Empty>
-        ) : (
-          <div className="space-y-2">
-            {products.map((p) => {
-              const cat = categories.find((c) => c.id === p.category_id);
-              return (
+            ) : (
+              categories.map((c) => (
                 <div
-                  key={p.id}
+                  key={c.id}
                   className="flex items-center gap-3 rounded-2xl border border-plum/10 bg-white p-3 dark:border-rose/15 dark:bg-nightCard"
                 >
-                  <img src={p.image_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium text-plum dark:text-nightText">{p.name}</p>
-                    <p className="truncate text-xs text-plum/70 dark:text-nightMuted">
-                      {cat?.name ?? '—'} · {formatPrice(p.price)}
-                      <span className={p.available ? 'text-sage' : 'text-roseDeep dark:text-roseLight'}>
-                        {p.available ? ' · available' : ' · unavailable'}
-                      </span>
-                    </p>
-                  </div>
+                  <p className="min-w-0 flex-1 truncate font-medium text-plum dark:text-nightText">{c.name}</p>
                   <button
-                    onClick={() => setToDelete({ kind: 'product', id: p.id, name: p.name })}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-plum/60 transition-colors hover:bg-roseDeep hover:text-white dark:text-nightMuted"
+                    onClick={() => setEditingCategory(c)}
+                    aria-label={`Edit ${c.name}`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-plum/60 transition-colors hover:bg-blush hover:text-roseDeep dark:text-nightMuted dark:hover:bg-nightSurface dark:hover:text-roseLight"
                   >
-                    <Trash2 size={14} /> Delete
+                    <Pencil size={15} />
+                  </button>
+                  <button
+                    onClick={() => requestCategoryDelete(c)}
+                    aria-label={`Delete ${c.name}`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-plum/60 transition-colors hover:bg-roseDeep hover:text-white dark:text-nightMuted"
+                  >
+                    <Trash2 size={15} />
                   </button>
                 </div>
-              );
-            })}
+              ))
+            )}
           </div>
-        )}
-      </section>
+        </AdminSection>
 
-      <section className="mt-10">
-        <SectionTitle icon={<ImageIcon size={16} />} title="Website images" />
-        <p className="mb-4 text-sm text-plum/70 dark:text-nightMuted">
-          These images appear on the public website. Uploading a new one replaces the old image.
-        </p>
-        <SiteImagesAdmin onChanged={success} onError={fail} />
-      </section>
+        {/* ---------------- Products ---------------- */}
+        <AdminSection
+          title="Product"
+          icon={<Package size={18} className="text-roseDeep dark:text-roseLight" />}
+          count={products.length}
+          open={openSection === 'products'}
+          onToggle={() => setOpenSection(openSection === 'products' ? 'display' : 'products')}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-plum/70 dark:text-nightMuted">Products</h3>
+            <button
+              onClick={() => {
+                setEditingProduct(null);
+                setShowProductForm((v) => !v);
+              }}
+              className="btn-primary"
+              aria-expanded={showProductForm}
+            >
+              <Plus size={16} /> Add Product
+            </button>
+          </div>
+
+          {editingProduct ? (
+            <ProductForm
+              key={editingProduct.id}
+              categories={categories}
+              initial={editingProduct}
+              onSaved={() => {
+                setEditingProduct(null);
+                success('Product updated');
+                refresh();
+              }}
+              onCancel={() => setEditingProduct(null)}
+            />
+          ) : showProductForm ? (
+            <ProductForm
+              categories={categories}
+              defaultCategoryId={expandedCategory ?? undefined}
+              onSaved={() => {
+                setShowProductForm(false);
+                success('Product added');
+                refresh();
+              }}
+            />
+          ) : null}
+
+          <div className="mt-4 space-y-2">
+            {categories.length === 0 ? (
+              <p className="rounded-2xl border border-dashed border-plum/20 bg-white/60 px-4 py-6 text-center text-sm text-plum/70 dark:border-rose/20 dark:bg-nightCard/60 dark:text-nightMuted">
+                Add a category first, then add products to it.
+              </p>
+            ) : (
+              categories.map((c) => {
+                const catProducts = products.filter((p) => p.category_id === c.id);
+                const open = expandedCategory === c.id;
+                return (
+                  <div
+                    key={c.id}
+                    className="overflow-hidden rounded-2xl border border-plum/10 bg-white dark:border-rose/15 dark:bg-nightCard"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedCategory(open ? null : c.id)}
+                      aria-expanded={open}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
+                    >
+                      <span className="min-w-0 flex-1 truncate font-medium text-plum dark:text-nightText">
+                        {c.name}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2 text-xs text-plum/60 dark:text-nightMuted">
+                        {catProducts.length} product{catProducts.length === 1 ? '' : 's'}
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform ${open ? 'rotate-180' : ''}`}
+                        />
+                      </span>
+                    </button>
+
+                    {open && (
+                      <div className="space-y-2 border-t border-plum/5 px-3 py-2 dark:border-rose/10">
+                        {catProducts.length === 0 ? (
+                          <p className="py-3 text-center text-sm text-plum/60 dark:text-nightMuted">
+                            No products in this category yet.
+                          </p>
+                        ) : (
+                          catProducts.map((p) => (
+                            <div
+                              key={p.id}
+                              className="flex items-center gap-3 rounded-xl border border-plum/10 bg-white p-2.5 dark:border-rose/15 dark:bg-nightCard"
+                            >
+                              <img src={p.image_url} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium text-plum dark:text-nightText">{p.name}</p>
+                                <p className="truncate text-xs text-plum/70 dark:text-nightMuted">
+                                  {formatPrice(p.price)}
+                                  <span className={p.available ? 'text-sage' : 'text-roseDeep dark:text-roseLight'}>
+                                    {p.available ? ' · available' : ' · unavailable'}
+                                  </span>
+                                </p>
+                              </div>
+                              <button
+                                onClick={() => setEditingProduct(p)}
+                                aria-label={`Edit ${p.name}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-plum/60 transition-colors hover:bg-blush hover:text-roseDeep dark:text-nightMuted dark:hover:bg-nightSurface dark:hover:text-roseLight"
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                onClick={() => setToDelete({ kind: 'product', id: p.id, name: p.name })}
+                                aria-label={`Delete ${p.name}`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-plum/60 transition-colors hover:bg-roseDeep hover:text-white dark:text-nightMuted"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </AdminSection>
+
+        {/* ---------------- Page / Display ---------------- */}
+        <AdminSection
+          title="Page / Display"
+          icon={<Image size={18} className="text-roseDeep dark:text-roseLight" />}
+          open={openSection === 'display'}
+          onToggle={() => setOpenSection(openSection === 'display' ? 'categories' : 'display')}
+        >
+          <p className="mb-4 text-sm text-plum/70 dark:text-nightMuted">
+            These images appear on the public website. Uploading a new one replaces the old image.
+          </p>
+          <SiteImagesAdmin onChanged={success} onError={fail} />
+        </AdminSection>
+      </div>
 
       {toDelete && (
         <ConfirmDialog
           title={`Delete “${toDelete.name}”?`}
           message={
             toDelete.kind === 'category'
-              ? `This will permanently remove the collection${affectedProducts(toDelete.id).length > 0 ? `, its ${affectedProducts(toDelete.id).length} product(s),` : ''} and every related image from Cloudinary. This cannot be undone.`
-              : 'This will permanently remove the product and its image from Cloudinary. This cannot be undone.'
+              ? 'This category contains no products. This action cannot be undone.'
+              : 'This will permanently delete the product and its image from Cloudinary. This action cannot be undone.'
           }
-          items={toDelete.kind === 'category' ? affectedProducts(toDelete.id) : undefined}
           onConfirm={confirmDelete}
           onCancel={() => setToDelete(null)}
         />
-      )}
-      {deleting && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-plum/40">
-          <p className="rounded-2xl bg-cream px-6 py-4 text-sm text-plum dark:bg-nightCard dark:text-nightText">
-            Deleting… please wait.
-          </p>
-        </div>
       )}
     </Shell>
   );
 }
 
-function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) {
+function AdminSection({
+  title,
+  icon,
+  count,
+  open,
+  onToggle,
+  children,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  count?: number;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-plum/10 bg-white p-4 dark:border-rose/15 dark:bg-nightCard">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blush/60 text-roseDeep dark:bg-nightSurface dark:text-roseLight">
-        {icon}
-      </span>
-      <div>
-        <p className="text-2xl font-semibold text-plum dark:text-nightText">{value}</p>
-        <p className="text-xs text-plum/70 dark:text-nightMuted">{label}</p>
-      </div>
-    </div>
-  );
-}
-
-function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string }) {
-  return (
-    <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-plum dark:text-nightText">
-      {icon}
-      {title}
-    </h2>
-  );
-}
-
-function Empty({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="rounded-2xl border border-dashed border-plum/20 bg-white/60 px-4 py-6 text-center text-sm text-plum/70 dark:border-rose/20 dark:bg-nightCard/60 dark:text-nightMuted">
-      {children}
-    </p>
+    <section className="overflow-hidden rounded-2xl border border-plum/10 bg-white dark:border-rose/15 dark:bg-nightCard">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+      >
+        <span className="flex items-center gap-3 font-semibold text-plum dark:text-nightText">
+          {icon}
+          {title}
+        </span>
+        <span className="flex items-center gap-3">
+          {count !== undefined && (
+            <span className="rounded-full bg-blush px-2.5 py-0.5 text-xs font-medium text-plum/80 dark:bg-nightSurface dark:text-nightMuted">
+              {count}
+            </span>
+          )}
+          <ChevronDown
+            size={18}
+            className={`text-plum/50 transition-transform dark:text-nightMuted ${open ? 'rotate-180' : ''}`}
+          />
+        </span>
+      </button>
+      {open && (
+        <div className="border-t border-plum/5 px-5 pb-5 pt-4 dark:border-rose/10">{children}</div>
+      )}
+    </section>
   );
 }
 
@@ -367,7 +480,7 @@ function Shell({
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
           <div className="leading-tight">
             <p className="font-serif text-lg text-plum dark:text-nightText">Bloom by Bitisha</p>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-plum/70 dark:text-nightMuted">Studio</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-plum/70 dark:text-nightMuted">Admin</p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -391,7 +504,7 @@ function Shell({
               to="/"
               className="inline-flex items-center gap-1.5 text-sm text-plum/80 hover:text-roseDeep dark:text-nightMuted"
             >
-              <Home size={15} /> View site
+              <Home size={15} /> View website
             </Link>
           </div>
         </div>
@@ -427,7 +540,7 @@ function Login() {
   return (
     <div className="mx-auto max-w-sm rounded-2xl border border-plum/10 bg-white p-8 dark:border-rose/15 dark:bg-nightCard">
       <p className="text-[10px] uppercase tracking-[0.28em] text-roseDeep dark:text-roseLight">Bloom by Bitisha</p>
-      <h1 className="mt-2 font-serif text-3xl text-plum dark:text-nightText">Studio</h1>
+      <h1 className="mt-2 font-serif text-3xl text-plum dark:text-nightText">Admin</h1>
       <p className="mt-2 text-sm text-plum/70 dark:text-nightMuted">Manage the Bloom by Bitisha collection.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <div>
