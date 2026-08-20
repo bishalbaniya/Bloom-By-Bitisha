@@ -51,6 +51,39 @@ export async function uploadToCloudinary(file: File, folder: string): Promise<Cl
 }
 
 /**
+ * Resizes + re-encodes a photo client-side before upload so the request is much
+ * smaller and faster. Only JPEG/WebP are touched (no transparency loss); small
+ * files pass through untouched.
+ */
+export async function prepareImage(file: File): Promise<File> {
+  if (file.type !== 'image/jpeg' && file.type !== 'image/webp') return file;
+  if (file.size <= 300 * 1024) return file;
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const MAX = 1600;
+    const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } catch {
+    return file;
+  }
+}
+
+/**
  * Permanently deletes a Cloudinary asset.
  * Runs through the serverless endpoint so the API secret never reaches the browser.
  */

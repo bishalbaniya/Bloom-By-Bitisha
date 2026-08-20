@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Category, Product } from '../../types';
 import { createProduct, updateProduct } from '../../services/products';
-import { cloudinaryFolders, deleteCloudinaryAsset, uploadToCloudinary } from '../../lib/cloudinary';
+import { cloudinaryFolders, deleteCloudinaryAsset, prepareImage, uploadToCloudinary } from '../../lib/cloudinary';
 import { useImagePreview } from '../../hooks/useImagePreview';
 import ImageUploader from './ImageUploader';
 import ErrorBanner from '../common/ErrorBanner';
@@ -46,7 +46,7 @@ export default function ProductForm({
 
     try {
       if (image) {
-        const uploaded = await uploadToCloudinary(image, cloudinaryFolders.products);
+        const uploaded = await uploadToCloudinary(await prepareImage(image), cloudinaryFolders.products);
         imageUrl = uploaded.secure_url;
         publicId = uploaded.public_id;
       }

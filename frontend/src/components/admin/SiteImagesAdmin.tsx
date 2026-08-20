@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchSiteContent, upsertSiteImage } from '../../services/siteContent';
-import { cloudinaryFolders, uploadToCloudinary } from '../../lib/cloudinary';
+import { cloudinaryFolders, prepareImage, uploadToCloudinary } from '../../lib/cloudinary';
 import { siteContentKeys, type SiteContent, type SiteContentKey } from '../../types';
 import ImageUploader from './ImageUploader';
 
@@ -82,7 +82,7 @@ function SiteImageRow({
     if (!file) return;
     setBusy(true);
     try {
-      const uploaded = await uploadToCloudinary(file, cloudinaryFolders.site);
+      const uploaded = await uploadToCloudinary(await prepareImage(file), cloudinaryFolders.site);
       await upsertSiteImage(contentKey, uploaded, existing?.cloudinary_public_id);
       setFile(null);
       onSaved();
